@@ -1,0 +1,126 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Surfaces */
+  --color-background: #faf8f3;
+  --color-surface: #ffffff;
+  --color-line: #ece7dd;
+
+  /* Brand */
+  --color-primary: #789581;
+  --color-primary-dark: #526e5b;
+  --color-sage-soft: #e8efe8;
+
+  /* Accents */
+  --color-peach: #f4dfd2;
+  --color-peach-ink: #9b6b4e;
+  --color-lavender: #eae6f3;
+  --color-lavender-ink: #6b6390;
+  --color-sky: #dce7f0;
+  --color-sky-ink: #4e7396;
+  --color-sand: #f3ede1;
+  --color-sand-ink: #8a7a5c;
+
+  /* Text */
+  --color-ink: #343a35;
+  --color-muted: #858a84;
+
+  /* Safety states — always paired with an icon and text, never colour alone */
+  --color-caution: #f7ecd6;
+  --color-caution-ink: #8a6725;
+  --color-urgent: #f8ded8;
+  --color-urgent-ink: #9d3a26;
+
+  /* Type */
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+
+  /* Elevation */
+  --shadow-soft: 0 1px 2px rgba(52, 58, 53, 0.04), 0 10px 30px -18px rgba(52, 58, 53, 0.22);
+  --shadow-lift: 0 2px 6px rgba(52, 58, 53, 0.05), 0 22px 46px -24px rgba(52, 58, 53, 0.3);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-background);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-sage-soft);
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@keyframes nt-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nt-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nt-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility animate-fade-in {
+  animation: nt-fade-in 0.18s ease-out;
+}
+
+@utility animate-pop-in {
+  animation: nt-pop-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@utility animate-toast-in {
+  animation: nt-toast-in 0.22s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

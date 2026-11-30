@@ -1,0 +1,74 @@
+# Nurturely — production-style Docker Compose stack.
+#
+#   docker compose up --build     ->  http://localhost:8080
+#   docker compose down
+#
+# Two services on one internal network:
+#   * frontend — Nginx serving the built SPA and reverse-proxying the API
+#   * backend  — Express + TypeScript API (port 3001, not published to the host)
+#
+# Secrets are optional: with no OPENAI_API_KEY the backend runs in demo mode.
+
+services:
+  backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    image: nurturely-backend:local
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      # Listen on all interfaces so Nginx can reach it inside the network.
+      HOST: "0.0.0.0"
+      # Browser requests arrive through the Nginx proxy (same origin). Listing
+      # the published origin keeps direct calls working too.
+      CLIENT_ORIGIN: http://localhost:8080
+      # Optional live-AI settings. An empty key => curated demo answers.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+    # Kept internal to the Compose network. Uncomment to expose for diagnostics:
+    # ports:
+    #   - "3001:3001"
+    expose:
+      - "3001"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - nurturely
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nurturely-frontend:local
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        # Nginx resolves the `backend` hostname at start-up, so wait until the
+        # API is actually answering before starting the proxy.
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - nurturely
+
+networks:
+  nurturely:
+    driver: bridge

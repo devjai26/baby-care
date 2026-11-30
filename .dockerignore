@@ -1,0 +1,26 @@
+# Build context for the frontend image (repository root).
+# The backend is built from ./server with its own .dockerignore.
+
+**/node_modules
+**/dist
+node_modules
+dist
+
+.git
+.gitignore
+.env
+.env.*
+
+# The frontend image has no use for the backend sources.
+server
+
+# Documentation and local Docker files are not needed in the image.
+*.md
+docker-compose.yml
+Dockerfile
+
+*.log
+npm-debug.log*
+.vscode
+.idea
+.DS_Store
